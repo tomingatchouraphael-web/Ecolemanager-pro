@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Espace Enseignant - Saisie des notes">
+  <meta name="theme-color" content="#1A6B3C">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Notes Enseignant">
+  <title>Espace Enseignant — École Manager Pro</title>
+  <link rel="manifest" href="./pwa/manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background: #f8fafc; overscroll-behavior: none; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    /* Optimisations mobile */
+    select, input, button { -webkit-appearance: none; font-size: 16px !important; }
+    /* Éviter le zoom sur focus iOS */
+    @media (max-width: 768px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="teacherPortalApp">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,#1A6B3C,#145A32);">
+      <div style="text-align:center;color:white;">
+        <div style="font-size:3rem;margin-bottom:12px;animation:pulse 1.5s infinite;">🏫</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:600;">
+          Chargement...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="./js/database.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/teacher-portal.js"></script>
+  <script>
+    // Étendre SchoolDB pour les comptes enseignants
+    const TEACHER_ACCOUNTS_STORE = 'teacher_accounts';
+
+    // Patch SchoolDB pour ajouter le store teacher_accounts
+    const _origInit = SchoolDB.init.bind(SchoolDB);
+    SchoolDB.init = function() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('EcoleManagerPro', 2);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          // Créer stores existants si nécessaire
+          const stores = [
+            { name: 'settings', options: { keyPath: 'key' } },
+            { name: 'school', options: { keyPath: 'id' } },
+            { name: 'academic_years', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'classes', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'students', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'teachers', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'subjects', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'grades', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'attendance', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'payments', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'parents', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'messages', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'academic_years', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'notifications', options: { keyPath: 'id', autoIncrement: true } },
+            { name: 'appreciations', options: { keyPath: 'id', autoIncrement: true } },
+          ];
+          stores.forEach(s => {
+            if (!db.objectStoreNames.contains(s.name)) {
+              db.createObjectStore(s.name, s.options);
+            }
+          });
+          // Nouveau store: comptes enseignants
+          if (!db.objectStoreNames.contains(TEACHER_ACCOUNTS_STORE)) {
+            const store = db.createObjectStore(TEACHER_ACCOUNTS_STORE, { keyPath: 'id', autoIncrement: true });
+            store.createIndex('teacherId', 'teacherId', { unique: false });
+            store.createIndex('loginId', 'loginId', { unique: true });
+          }
+          // Nouveau store: messages
+          if (!db.objectStoreNames.contains('messaging')) {
+            const msgStore = db.createObjectStore('messaging', { keyPath: 'id', autoIncrement: true });
+            msgStore.createIndex('recipientType', 'recipientType', { unique: false });
+            msgStore.createIndex('date', 'date', { unique: false });
+          }
+        };
+        request.onsuccess = (event) => {
+          SchoolDB.db = event.target.result;
+          SchoolDB.STORES.TEACHER_ACCOUNTS = TEACHER_ACCOUNTS_STORE;
+          SchoolDB.STORES.MESSAGING = 'messaging';
+          resolve(SchoolDB.db);
+        };
+        request.onerror = (event) => reject(event.target.error);
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      TeacherPortal.init();
+    });
+  </script>
+</body>
+</html>

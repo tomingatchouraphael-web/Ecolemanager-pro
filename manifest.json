@@ -1,0 +1,47 @@
+{
+  "name": "École Manager Pro",
+  "short_name": "EcolePro",
+  "description": "Application de gestion scolaire pour collèges et lycées africains",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1B4F72",
+  "theme_color": "#1B4F72",
+  "orientation": "any",
+  "lang": "fr",
+  "scope": "./",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231B4F72'/><text y='.9em' font-size='80' x='10'>🏫</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Tableau de bord",
+      "short_name": "Dashboard",
+      "description": "Voir le tableau de bord",
+      "url": "./index.html?page=dashboard",
+      "icons": [{ "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>📊</text></svg>", "sizes": "96x96" }]
+    },
+    {
+      "name": "Élèves",
+      "short_name": "Élèves",
+      "description": "Gérer les élèves",
+      "url": "./index.html?page=students",
+      "icons": [{ "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>👨‍🎓</text></svg>", "sizes": "96x96" }]
+    },
+    {
+      "name": "Notes",
+      "short_name": "Notes",
+      "description": "Saisir les notes",
+      "url": "./index.html?page=grades",
+      "icons": [{ "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>📝</text></svg>", "sizes": "96x96" }]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}
